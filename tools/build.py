@@ -116,24 +116,57 @@ def chips(secs):
         r += f'<a href="#{i}">{E(t)}</a>'
     return f'<nav class="chips" aria-label="Categorías">{r}</nav>'
 
+# ------------------------------------------------------------------ HORARIO
+HORARIO = [  # (día, tramos) de lunes a domingo
+ ("Lunes", []),
+ ("Martes", [("20:00","24:00")]),
+ ("Miércoles", [("20:00","24:00")]),
+ ("Jueves", [("12:30","16:00"),("20:00","24:00")]),
+ ("Viernes", [("13:00","16:00"),("20:00","1:00")]),
+ ("Sábado", [("13:00","16:00"),("20:00","2:00")]),
+ ("Domingo", [("13:00","16:00"),("20:00","24:00")]),
+]
+JSDAY = [1,2,3,4,5,6,0]
+DAYN = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+def tramos(t): return "Cerrado" if not t else ", ".join(f"{a}–{b}" for a,b in t)
+def t24(x):
+    h, m = x.split(":"); return f"{int(h)%24:02d}:{m}"
+def hours_table(cls=""):
+    rows = "".join(f'<tr data-d="{JSDAY[i]}"><th scope="row">{d}</th><td>{tramos(t)}</td></tr>' for i,(d,t) in enumerate(HORARIO))
+    return f'<table class="hours {cls}"><caption class="sr-only">Horario de apertura de Casa José</caption><tbody>{rows}</tbody></table>'
+HORARIO_TXT = ("Cerramos los lunes. Martes y miércoles abrimos de 20:00 a 24:00. El jueves, de 12:30 a 16:00 y de 20:00 a 24:00. "
+               "Viernes y sábado, de 13:00 a 16:00 y por la noche de 20:00 a 1:00 (viernes) o a 2:00 (sábado). El domingo, de 13:00 a 16:00 y de 20:00 a 24:00.")
+OPEN_LD = [{"@type":"OpeningHoursSpecification","dayOfWeek":DAYN[i],"opens":t24(a),"closes":t24(b)} for i,(d,t) in enumerate(HORARIO) for a,b in t]
+
 # ------------------------------------------------------------------ PLANTILLA
-NAV = [("index.html","Inicio"),("el-restaurante.html","El restaurante"),("carta.html","Carta"),("vinos.html","Vinos"),("galeria.html","Galería"),("contacto.html","Contacto")]
+NAV = [("index.html","Inicio"),("el-restaurante.html","El restaurante"),("carta.html","Carta"),("vinos.html","Vinos"),("galeria.html","Galería"),("contacto.html","Horario y contacto")]
+ICO = {
+ "calendar":'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ "book":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>',
+ "clock":'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ "pin":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+}
 
 def header(cur):
     li = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==cur else ""}>{t}</a>' for h,t in NAV)
     return f'''<a class="skip" href="#contenido">Saltar al contenido</a>
-<header class="site-header"><a class="logo" href="index.html" aria-label="Casa José, inicio"><img src="assets/img/logo-nombre.png" width="420" height="149" alt="Casa José"><small>Montoro</small></a>
-<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
-<nav class="nav" id="nav" aria-label="Principal">{li}<a class="btn" href="{BOOK}" rel="noopener" target="_blank">Reservar mesa</a></nav></header>'''
+<header class="site-header">
+<div class="topbar"><div class="topbar__in"><a class="status" href="contacto.html#horario"><span class="dot" aria-hidden="true"></span><span class="js-status">Ver horario</span></a>
+<span class="topbar__links"><a href="tel:{TELI}">Llamar<span class="hide-m">: {TEL}</span></a><a href="{MAPLINK}" target="_blank" rel="noopener">Cómo llegar</a></span></div></div>
+<div class="bar"><a class="logo" href="index.html" aria-label="Casa José, inicio"><img src="assets/img/logo-nombre.png" width="420" height="149" alt="Casa José"><small>Montoro</small></a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav"><span class="nav-toggle__ico" aria-hidden="true"></span><span class="nav-toggle__t">Menú</span></button>
+<nav class="nav" id="nav" aria-label="Principal">{li}<a class="nav-call" href="tel:{TELI}">Llamar: {TEL}</a><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Reservar mesa</a></nav></div></header>'''
 
 FOOT = f'''<footer class="site-footer"><div class="foot">
-<div><a href="index.html" aria-label="Casa José, inicio"><img class="foot-logo" src="assets/img/logo-casa-jose.png" width="640" height="647" alt="Casa José" loading="lazy"></a><p>Taberna y restaurante en la Plaza de España de Montoro, con vistas al Guadalquivir. Cocina andaluza con producto de Córdoba.</p>
+<div><a href="index.html" aria-label="Casa José, inicio"><img class="foot-logo" src="assets/img/logo-casa-jose.png" width="640" height="647" alt="Casa José" loading="lazy"></a><p>Restaurante y taberna en la Plaza de España de Montoro (Córdoba). Cocina andaluza con producto de la tierra y vistas al Guadalquivir.</p>
 <div class="social"><a href="{FB}" rel="noopener me" target="_blank">Facebook</a><a href="{IG}" rel="noopener me" target="_blank">Instagram</a></div></div>
-<div><h2>Visítanos</h2><address style="font-style:normal">{ADDR}<br>{CP} {CITY}<br><a href="tel:{TELI}">{TEL}</a><br><a href="mailto:{MAIL}">{MAIL}</a></address></div>
-<div><h2>Explora</h2><ul><li><a href="el-restaurante.html">El restaurante</a></li><li><a href="carta.html">Carta</a></li><li><a href="vinos.html">Vinos</a></li><li><a href="galeria.html">Galería</a></li><li><a href="contacto.html">Contacto y reservas</a></li></ul></div>
+<div><h2>Visítanos</h2><address style="font-style:normal">{ADDR}<br>{CP} {CITY}<br><a href="tel:{TELI}">{TEL}</a><br><a href="mailto:{MAIL}">{MAIL}</a></address>
+<h2 style="margin-top:1.4rem">Horario</h2>{hours_table("hours--sm")}</div>
+<div><h2>Explora</h2><ul><li><a href="el-restaurante.html">El restaurante</a></li><li><a href="carta.html">Carta</a></li><li><a href="vinos.html">Vinos</a></li><li><a href="galeria.html">Galería</a></li><li><a href="contacto.html">Horario y contacto</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Reservar mesa</a></li></ul></div>
 <div><h2>Legal</h2><ul><li><a href="aviso-legal.html">Aviso legal</a></li><li><a href="politica-privacidad.html">Política de privacidad</a></li><li><a href="politica-cookies.html">Política de cookies</a></li><li><a href="accesibilidad.html">Accesibilidad</a></li><li><a href="mapa-web.html">Mapa web</a></li></ul></div>
-</div><div class="foot-bottom"><span>© 2026 Casa José · Montoro, Córdoba</span><button type="button" data-cookies>Configurar cookies</button></div></footer>
-<div class="m-bar"><a href="tel:{TELI}">Llamar</a><a href="{BOOK}" target="_blank" rel="noopener">Reservar</a></div>
+</div><div class="foot-bottom"><span>© 2026 Casa José · Restaurante en Montoro, Córdoba</span><button type="button" data-cookies>Configurar cookies</button></div></footer>
+<button class="totop" type="button" aria-label="Volver arriba" hidden>↑</button>
+<div class="m-bar"><a href="tel:{TELI}">Llamar</a><a href="{BOOK}" target="_blank" rel="noopener">Reservar</a><a href="{MAPLINK}" target="_blank" rel="noopener">Cómo llegar</a></div>
 <div class="cookie" role="dialog" aria-labelledby="ck-t" hidden><h2 id="ck-t" tabindex="-1">Cookies y mapa</h2>
 <p>Usamos almacenamiento técnico para recordar tu elección. El mapa de Google solo se carga si lo aceptas. Más información en la <a href="politica-cookies.html">política de cookies</a>.</p>
 <div class="cookie__cfg" hidden><label><input type="checkbox" checked disabled> Técnicas (necesarias)</label><label><input type="checkbox" id="ck-maps"> Contenido de Google Maps</label></div>
@@ -143,9 +176,9 @@ FOOT = f'''<footer class="site-footer"><div class="foot">
 def ld(obj): return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False)}</script>'
 
 REST_LD = {"@context":"https://schema.org","@type":"Restaurant","@id":SITE+"/#restaurante","name":NAME,"alternateName":["Taberna Casa José","Restaurante Neo","La Botica"],
- "description":"Taberna y restaurante en la Plaza de España de Montoro (Córdoba) con vistas al Guadalquivir. Cocina andaluza actual, presa ibérica, salmorejo, vinos de Montilla-Moriles y cervecería La Botica.",
- "url":SITE+"/","image":[SITE+"/assets/img/og-casa-jose-montoro.jpg"],"telephone":TELI,"email":MAIL,"priceRange":"€€","servesCuisine":["Andaluza","Española","Tapas"],
- "hasMenu":SITE+"/carta.html","acceptsReservations":True,"menu":SITE+"/carta.html",
+ "description":"Restaurante y taberna en la Plaza de España de Montoro (Córdoba) con vistas al Guadalquivir. Cocina andaluza actual, presa ibérica, salmorejo cordobés, vinos de Montilla-Moriles y cervecería La Botica.",
+ "url":SITE+"/","image":[SITE+"/assets/img/og-casa-jose-montoro.jpg"],"logo":SITE+"/assets/img/logo-casa-jose.png","telephone":TELI,"email":MAIL,"priceRange":"€€","servesCuisine":["Andaluza","Española","Tapas","Cordobesa"],
+ "hasMenu":SITE+"/carta.html","menu":SITE+"/carta.html","acceptsReservations":True,"openingHoursSpecification":OPEN_LD,
  "address":{"@type":"PostalAddress","streetAddress":ADDR,"postalCode":CP,"addressLocality":"Montoro","addressRegion":"Córdoba","addressCountry":"ES"},
  "geo":{"@type":"GeoCoordinates","latitude":38.0261,"longitude":-4.3838},"sameAs":[FB,IG],"hasMap":MAPLINK}
 
@@ -156,11 +189,12 @@ def page(file, title, desc, body, hero_img="og-casa-jose-montoro.jpg", crumbs=No
     if crumbs:
         items = [("Inicio", SITE + "/")] + [(t, SITE + "/" + h) for t, h in crumbs]
         bc = ld({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":t,"item":u} for i,(t,u) in enumerate(items)]})
-    lds = (ld(REST_LD) if file == "index.html" else "") + bc + (ld(extra_ld) if extra_ld else "")
+    extra = "".join(ld(x) for x in (extra_ld if isinstance(extra_ld, list) else [extra_ld] if extra_ld else []))
+    lds = (ld(REST_LD) if file in ("index.html","contacto.html") else "") + bc + extra
     head = f'''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
-<meta name="robots" content="{robots},max-image-preview:large"><link rel="canonical" href="{url}">
+<meta name="robots" content="{robots},max-image-preview:large"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="es" href="{url}">
 <meta name="theme-color" content="#0d0d0c"><meta name="author" content="Casa José">
 <meta name="geo.region" content="ES-CO"><meta name="geo.placename" content="Montoro"><meta name="geo.position" content="38.0261;-4.3838"><meta name="ICBM" content="38.0261, -4.3838">
 <meta property="og:locale" content="es_ES"><meta property="og:type" content="{'restaurant.restaurant' if file=='index.html' else 'website'}"><meta property="og:site_name" content="Casa José · Montoro">
@@ -168,98 +202,131 @@ def page(file, title, desc, body, hero_img="og-casa-jose-montoro.jpg", crumbs=No
 <meta property="og:image" content="{SITE}/assets/img/{og_img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE}/assets/img/{og_img}">
 <link rel="icon" href="assets/img/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="assets/img/{hero_img}" fetchpriority="high" imagesrcset="" ><link rel="stylesheet" href="assets/css/main.css">{lds}</head>
+<script>document.documentElement.className+=" js"</script>
+<link rel="stylesheet" href="assets/css/main.css">{lds}</head>
 <body>
 '''
-    PAGES[file] = head.replace('<link rel="preload" as="image" href="assets/img/%s" fetchpriority="high" imagesrcset="" >' % hero_img, '') + header(file) + f'<main id="contenido">{body}</main>\n' + FOOT + "\n</body></html>\n"
+    PAGES[file] = head + header(file) + f'<main id="contenido">{body}</main>\n' + FOOT + "\n</body></html>\n"
     if wp: PAGES["__wp__" + file] = body
 
-def hero(n, h1, lead, eyebrow, btns="", info=False, big=False):
-    lines = h1.split("|")
-    h = "".join(f'<span class="l"><span>{E(l)}</span></span>' for l in lines)
-    i = ""
-    if info:
-        i = f'<aside class="hero-info" aria-label="Datos de contacto"><div><strong>{ADDR}</strong>{CP} Montoro</div><div><strong>Reservas</strong><a href="tel:{TELI}">{TEL}</a></div></aside>'
-    return f'''<section class="hero{"" if big else " hero--page"}"><div class="hero__bg">{pic(n,"",lazy=False,sizes="100vw",w=(800,1600,2400) if n=="comedor-vistas-guadalquivir" else (800,1600),extra='fetchpriority="high"').replace('alt=""','alt="" role="presentation"')}</div>
-<div class="hero__in"><span class="eyebrow">{E(eyebrow)}</span><h1 class="{"h-xl" if big else ""}">{h}</h1><p class="lead">{E(lead)}</p>{btns}</div>{i}</section>'''
+def hero(n, h1, lead, eyebrow, btns="", info=False, big=False, crumb=None):
+    h = "".join(f'<span class="l"><span>{E(l)}</span></span>' for l in h1.split("|"))
+    bc = f'<nav class="crumb" aria-label="Migas de pan"><a href="index.html">Inicio</a><span aria-hidden="true">›</span><span aria-current="page">{E(crumb)}</span></nav>' if crumb else ""
+    bg = pic(n, "", lazy=False, sizes="100vw", w=(800,1600,2400) if n=="comedor-vistas-guadalquivir" else (800,1600), extra='fetchpriority="high"').replace('alt=""','alt="" role="presentation"')
+    return f'''<section class="hero{"" if big else " hero--page"}"><div class="hero__bg">{bg}</div>
+<div class="hero__in">{bc}<span class="eyebrow">{E(eyebrow)}</span><h1 class="{"h-xl" if big else ""}">{h}</h1><p class="lead">{E(lead)}</p>{btns}</div></section>'''
 
 def cta(t, p):
     return f'<section class="section cta"><div class="wrap"><h2 class="h-lg">{t}</h2><p style="max-width:52ch;margin-inline:auto">{p}</p><div class="btns"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Reservar mesa online</a><a class="btn alt" href="tel:{TELI}">Llamar al {TEL}</a></div></div></section>'
 
-# ---------------- INICIO
+def quick():
+    it = [(BOOK,"calendar","Reservar mesa","Online en un minuto",' target="_blank" rel="noopener"'),("carta.html","book","Ver la carta","Platos y precios",""),("#horario","clock","Horario","De martes a domingo",""),(MAPLINK,"pin","Cómo llegar","Plaza de España, 13",' target="_blank" rel="noopener"')]
+    return '<section class="quick" aria-label="Accesos rápidos"><ul>' + "".join(f'<li><a class="q" href="{h}"{x}>{ICO[i]}<strong>{t}</strong><span>{s}</span></a></li>' for h,i,t,s,x in it) + '</ul></section>'
+
+def mapbox(extra=""):
+    return f'<div class="map-box" data-src="{MAPEMBED}"><div class="map-ph"><p>El mapa de Google se carga con tu consentimiento.</p><button class="btn" type="button" data-load-map>Cargar mapa</button><a class="btn alt" href="{MAPLINK}" target="_blank" rel="noopener">Abrir en Google Maps</a></div></div>'
+
+def horario_section(cls="on-dark-2"):
+    return f'''<section class="section {cls}" id="horario"><div class="wrap split split--top"><div><span class="eyebrow">Horario</span><h2 class="h-lg">Cuándo abrimos</h2>
+<p class="lead js-status-box"><strong class="js-status">Consulta el horario completo</strong></p>{hours_table()}
+<p class="muted small">En festivos y puentes el horario puede cambiar; ante la duda, llámanos al <a href="tel:{TELI}">{TEL}</a>.</p></div>
+<div><span class="eyebrow">Cómo llegar</span><h2 class="h-lg">Plaza de España, 13</h2><p class="lead">{CP} Montoro, Córdoba. Estamos en el centro del pueblo, en la plaza principal.</p>
+<div class="btns" style="margin-bottom:1.6rem"><a class="btn" href="{MAPLINK}" target="_blank" rel="noopener">Cómo llegar</a><a class="btn alt" href="tel:{TELI}">Llamar</a></div>{mapbox()}</div></div></section>'''
+
+FAQ = [
+ ("¿Dónde está Casa José?", "Estamos en la Plaza de España, 13, en el centro de Montoro (Córdoba), en el Alto Guadalquivir. Desde la página de contacto puedes abrir la ubicación en Google Maps."),
+ ("¿Cuál es el horario del restaurante?", HORARIO_TXT),
+ ("¿Cómo puedo reservar mesa?", f"Puedes reservar online en pocos pasos desde esta web o llamando al {TEL}. Si venís en grupo, llámanos y organizamos la mesa."),
+ ("¿Qué platos típicos de Córdoba puedo probar?", "Salmorejo cordobés, flamenquín de presa ibérica, jamón ibérico de Los Pedroches, berenjenas con dúo de miel, lechón ibérico y presa ibérica marinada. De postre, torrija de la abuela o tarta de queso."),
+ ("¿Tienen vinos de Montilla-Moriles?", "Sí. Tenemos Fino, Amontillado, Palo Cortado, Oloroso y Pedro Ximénez de Gran Barquero por copa, además de Rioja, Ribera del Duero, blancos, espumosos y vinos de Cádiz."),
+ ("¿Hay opciones para alergias o intolerancias?", "Cuéntanoslo al reservar o antes de pedir y te indicamos qué platos se adaptan a ti."),
+ ("¿Qué diferencia hay entre la taberna, Neo y La Botica?", "La taberna es la barra de tostas, molletes y raciones para tapear. Neo es el comedor de mantel, con cocina de producto, brasa y postres de la casa. La Botica es la cervecería, con depósitos de cobre y fotografías antiguas del pueblo."),
+]
+FAQ_LD = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}
+def faq_html():
+    return '<div class="faq">' + "".join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q,a in FAQ) + '</div>'
+
 def featured(items): return '<ul class="menu-list">' + "".join(dish(x) for x in items) + "</ul>"
-HOME = hero("comedor-vistas-guadalquivir", "El sabor|de Montoro.", "Cocina andaluza con producto de Córdoba, en la Plaza de España y con el Guadalquivir a los pies del comedor.", "Taberna · Restaurante · Montoro",
-  f'<div class="btns"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Reservar mesa</a><a class="btn alt" href="carta.html">Ver la carta</a></div>', info=True, big=True)
-HOME += f'''<section class="section on-paper"><div class="wrap split"><div><span class="eyebrow">Casa José</span><h2 class="h-lg">Una mesa con vistas y sabor cordobés.</h2></div>
-<div><p class="lead">En pleno casco histórico de Montoro, Casa José reúne en un mismo edificio la taberna de siempre, el restaurante Neo y la cervecería La Botica.</p><p class="muted">Producto de la zona —jamón de Los Pedroches, presa y lechón ibéricos, salmorejo—, vinos de Montilla-Moriles y una carta que va de la tosta de barra al plato de mantel.</p><a class="link-arrow" href="el-restaurante.html">Conoce el restaurante</a></div></div></section>
-<section class="section"><div class="wrap"><span class="eyebrow">Tres espacios</span><h2 class="h-lg">Elige cómo quieres comer</h2>
+
+# ---------------- INICIO
+HOME = hero("comedor-vistas-guadalquivir", "Restaurante y taberna|en Montoro.", "Cocina andaluza con producto de Córdoba, en la Plaza de España y con el Guadalquivir a los pies del comedor.", "Casa José · Plaza de España",
+  f'<div class="btns"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Reservar mesa</a><a class="btn alt" href="carta.html">Ver la carta</a></div>', big=True)
+HOME += quick()
+HOME += f'''<section class="section on-paper intro"><img class="mark" src="assets/img/logo-marca.png" alt="" aria-hidden="true" width="320" height="324" loading="lazy"><div class="wrap split"><div><span class="eyebrow">Casa José</span><h2 class="h-lg">Restaurante en Montoro con vistas al Guadalquivir</h2></div>
+<div><p class="lead">Casa José es un restaurante y taberna en la Plaza de España de Montoro, en pleno casco histórico de esta localidad cordobesa del Alto Guadalquivir. Desde las mesas junto al ventanal se ven las casas blancas del pueblo, el río y el olivar.</p>
+<p>Aquí se viene a comer cocina andaluza con producto de la tierra: salmorejo cordobés, jamón ibérico de Los Pedroches, flamenquín de presa, lechón ibérico, pescados a la brasa y postres caseros como la torrija de la abuela. Para tapear tienes la taberna, con tostas, molletes y raciones, y para tomar una cerveza, La Botica.</p>
+<p class="muted">¿Buscas dónde comer en Montoro, tapas en Montoro o un restaurante con vistas cerca de Córdoba? Reserva online o llámanos al {TEL}.</p><a class="link-arrow" href="el-restaurante.html">Conoce el restaurante</a></div></div></section>
+<section class="section"><div class="wrap"><span class="eyebrow">Tres espacios</span><h2 class="h-lg">Taberna, restaurante y cervecería en Montoro</h2>
 <div class="spaces">
 <article class="card">{pic("mesa-ventanal-montoro","Mesa preparada junto al ventanal con vistas a Montoro",sizes="(max-width:980px) 100vw, 45vw")}<h3>Restaurante Neo</h3><p>El comedor acristalado, con manteles y vistas al pueblo y al río. Cocina de compartir, brasa y postres de la casa.</p><a class="link-arrow" href="carta.html#restaurante-neo">Ver la carta de Neo</a></article>
 <article class="card">{pic("barra-taberna-casa-jose","Barra de la Taberna Casa José con vigas de madera y copas colgadas",sizes="(max-width:980px) 100vw, 30vw")}<h3>Taberna</h3><p>Tostas, molletes y raciones en la barra. Para tapear con calma.</p><a class="link-arrow" href="carta.html#taberna">Ver la carta de taberna</a></article>
-<article class="card">{pic("cerveceria-la-botica","Cervecería La Botica con depósitos de cobre",sizes="(max-width:980px) 100vw, 30vw")}<h3>La Botica</h3><p>Cervecería con depósitos de cobre y mucha historia en las paredes.</p><a class="link-arrow" href="el-restaurante.html#la-botica">Descubre La Botica</a></article></div></div></section>
+<article class="card">{pic("cerveceria-la-botica","Cervecería La Botica con depósitos de cobre",sizes="(max-width:980px) 100vw, 30vw")}<h3>La Botica</h3><p>Cervecería con depósitos de cobre y fotografías antiguas del pueblo.</p><a class="link-arrow" href="el-restaurante.html#la-botica">Descubre La Botica</a></article></div></div></section>
 <section class="band"><div class="band__bg">{pic("vistas-montoro-ventanal","Vistas de las casas blancas de Montoro desde el ventanal",sizes="100vw")}</div><div><span class="eyebrow">Desde el comedor</span><h2 class="h-lg">Montoro, enmarcado en el ventanal.</h2><p class="lead">Casas blancas, olivar y el meandro del Guadalquivir mientras comes.</p></div></section>
-<section class="section on-dark-2"><div class="wrap"><span class="eyebrow">De nuestra carta</span><h2 class="h-lg">Algunos platos para empezar</h2>
+<section class="section on-dark-2"><div class="wrap"><span class="eyebrow">De nuestra carta</span><h2 class="h-lg">Cocina cordobesa para compartir</h2>
 {featured([d("Salmorejo cordobés","10,80 €"),d("Berenjenas con dúo de miel","10,90 €"),d("Flamenquín de presa ibérica","12,00 €"),d("Jamón ibérico de Los Pedroches","13 / 23 €"),d("Lechón ibérico","17,90 €"),d("Pulpo asado y parmentier de boniato","22,90 €"),d("Presa ibérica marinada","24,90 €"),d("Torrija de la abuela","7,90 €")])}
 <div class="btns"><a class="btn" href="carta.html">Ver la carta completa</a><a class="btn alt" href="vinos.html">Carta de vinos</a></div></div></section>
-{cta("Reserva tu mesa", "Reserva online en un minuto o llámanos. Si quieres mesa junto al ventanal, díselo al reservar.")}'''
-HOME = HOME.replace(" ", " ")
-page("index.html", "Casa José · Restaurante y taberna en Montoro (Córdoba)", "Casa José, taberna y restaurante en la Plaza de España de Montoro, Córdoba. Cocina andaluza, vinos de Montilla-Moriles, vistas al Guadalquivir y reservas online.", HOME, hero_img="comedor-vistas-guadalquivir-2400.webp", wp=1)
+{horario_section("on-paper")}
+<section class="section on-dark-2"><div class="wrap" style="max-width:860px"><span class="eyebrow">Preguntas frecuentes</span><h2 class="h-lg">Lo que más nos preguntan</h2>{faq_html()}</div></section>
+{cta("Reserva tu mesa en Montoro", "Reserva online en un minuto o llámanos. Pregunta por la sala con vistas al reservar.")}'''
+page("index.html", "Casa José · Restaurante y taberna en Montoro, Córdoba", "Restaurante y taberna en la Plaza de España de Montoro (Córdoba). Cocina andaluza, presa ibérica, salmorejo, vinos de Montilla-Moriles y vistas al Guadalquivir. Reserva online.", HOME, hero_img="comedor-vistas-guadalquivir-2400.webp", extra_ld=FAQ_LD, wp=1)
 
 # ---------------- EL RESTAURANTE
-R = hero("mural-historico-plaza-montoro", "Taberna, Neo|y La Botica.", "Tres espacios bajo un mismo techo en la Plaza de España de Montoro.", "El restaurante")
-R += f'''<section class="section on-paper"><div class="wrap split"><div class="frame">{pic("salon-restaurante-neo","Salón del restaurante Neo con mesas redondas y plantas",cls="reveal-img")}{pic("corchos-botellas-bodega","Corchos de botellas en la bodega",cls="inset reveal-img",sizes="25vw")}</div>
-<div><span class="eyebrow">Restaurante Neo</span><h2 class="h-lg">Cocina de producto, a la brasa y para compartir.</h2><p class="lead">Neo es el comedor de mantel: un salón luminoso y la sala acristalada con vistas al pueblo. La carta se ordena en cuatro bloques —raíces y brotes, tesoros del mar, origen y fuego y recuerdos dulces—.</p><p class="muted">Un mural antiguo de la plaza de Montoro recuerda dónde estás.</p><div class="btns"><a class="btn" href="carta.html#restaurante-neo">Carta de Neo</a></div></div></div></section>
-<section class="section on-dark-2" id="taberna"><div class="wrap split split--rev"><div class="frame frame--dark">{pic("barra-taberna-casa-jose","Barra de la taberna con vigas, copas y grifo de cerveza",cls="reveal-img")}</div>
-<div><span class="eyebrow">Taberna Casa José</span><h2 class="h-lg">La barra de toda la vida.</h2><p class="lead">Tostas, molletes, serranitos y raciones para tapear: croquetas de la casa, bravas, flamenquín de presa y el jamón ibérico de Los Pedroches.</p><div class="btns"><a class="btn" href="carta.html#taberna">Carta de taberna</a></div></div></div></section>
+R = hero("mural-historico-plaza-montoro", "Taberna, Neo|y La Botica.", "Tres espacios bajo un mismo techo en la Plaza de España de Montoro.", "El restaurante", crumb="El restaurante")
+R += f'''<section class="section on-paper"><div class="wrap split"><div class="frame">{pic("salon-restaurante-neo","Salón del restaurante Neo en Montoro con mesas redondas y plantas",cls="reveal-img")}{pic("corchos-botellas-bodega","Corchos de botellas en la bodega",cls="inset reveal-img",sizes="25vw")}</div>
+<div><span class="eyebrow">Restaurante Neo</span><h2 class="h-lg">Cocina de producto, a la brasa y para compartir.</h2><p class="lead">Neo es el comedor de mantel de Casa José en Montoro: un salón luminoso y una sala acristalada con vistas al pueblo. La carta se ordena en cuatro bloques —raíces y brotes, tesoros del mar, origen y fuego y recuerdos dulces— y mezcla recetas cordobesas con técnicas actuales.</p><p class="muted">Un mural antiguo de la plaza de Montoro recuerda dónde estás.</p><div class="btns"><a class="btn" href="carta.html#restaurante-neo">Carta de Neo</a></div></div></div></section>
+<section class="section on-dark-2" id="taberna"><div class="wrap split split--rev"><div class="frame frame--dark">{pic("barra-taberna-casa-jose","Barra de la taberna de Casa José con vigas, copas y grifo de cerveza",cls="reveal-img")}</div>
+<div><span class="eyebrow">Taberna Casa José</span><h2 class="h-lg">La barra de toda la vida.</h2><p class="lead">Tostas, molletes, serranitos y raciones para tapear en Montoro: croquetas de la casa, bravas, flamenquín de presa y el jamón ibérico de Los Pedroches.</p><div class="btns"><a class="btn" href="carta.html#taberna">Carta de taberna</a></div></div></div></section>
 <section class="section on-paper" id="la-botica"><div class="wrap split"><div class="frame">{pic("cerveceria-la-botica","Cervecería La Botica con depósitos de cobre y fotografías antiguas",cls="reveal-img")}</div>
-<div><span class="eyebrow">Cervecería</span><h2 class="h-lg">La Botica.</h2><p class="lead">Un rincón con depósitos de cobre, azulejos y fotografías antiguas del pueblo para tomar cerveza y tapas.</p></div></div></section>
+<div><span class="eyebrow">Cervecería</span><h2 class="h-lg">La Botica.</h2><p class="lead">Un rincón con depósitos de cobre, azulejos y fotografías antiguas del pueblo para tomar una cerveza con tapas.</p></div></div></section>
 <section class="section on-dark-2"><div class="wrap split split--rev"><div class="frame frame--dark">{pic("bodega-vinos-guitarra","Bodega con botelleros de madera y una guitarra",cls="reveal-img")}</div>
 <div><span class="eyebrow">Bodega</span><h2 class="h-lg">Vinos de Montilla-Moriles y mucho más.</h2><p class="lead">Generosos de Pérez Barquero por copa y una selección de Rioja, Ribera del Duero, blancos y vinos de Cádiz.</p><div class="btns"><a class="btn" href="vinos.html">Ver los vinos</a></div></div></div></section>
-<section class="section on-paper"><div class="wrap"><span class="eyebrow">Para tu visita</span><h2 class="h-lg">Antes de venir</h2><div class="facts">
-<div><h3>Dónde</h3><p>{ADDR}, {CP} Montoro. En la plaza principal del pueblo.</p></div>
-<div><h3>Reservas</h3><p>Online o en el <a href="tel:{TELI}">{TEL}</a>. Recomendable en fines de semana.</p></div>
-<div><h3>Horario</h3><p>{pend("horario de apertura y día de descanso")}</p></div>
-<div><h3>Alergias e intolerancias</h3><p>Avísanos al reservar y te indicamos qué platos se adaptan.</p></div></div></div></section>
-{cta("Te esperamos en Montoro", "Mesa junto al ventanal, barra o cervecería: reserva y nosotros nos encargamos del resto.")}'''
-page("el-restaurante.html", "El restaurante · Casa José, taberna y Neo en Montoro", "Conoce Casa José: restaurante Neo, taberna y cervecería La Botica en la Plaza de España de Montoro, con vistas al Guadalquivir.", R, hero_img="mural-historico-plaza-montoro-1600.webp", crumbs=[("El restaurante","el-restaurante.html")], wp=1)
+<section class="section on-paper"><div class="wrap split"><div class="frame frame--land">{pic("montoro-puente-casas-blancas","Puente de ladrillo y casas blancas de Montoro, Córdoba",cls="reveal-img")}</div>
+<div><span class="eyebrow">Montoro</span><h2 class="h-lg">Comer en la Plaza de España de Montoro</h2><p class="lead">Casa José está en el corazón de Montoro, un pueblo blanco del Alto Guadalquivir en la provincia de Córdoba.</p>
+<p>En la propia Plaza de España están la iglesia de San Bartolomé y el Ayuntamiento, antiguo Palacio Ducal de Alba y Montoro. A pocos minutos a pie queda el Puente de las Donadas, de 1498, y el entorno del pueblo incluye los meandros del Guadalquivir y el Parque Natural Sierra de Cardeña y Montoro. Un buen plan es pasear por el casco histórico y terminar con una comida o unas tapas con vistas.</p></div></div></section>
+{horario_section("on-dark-2")}
+{cta("Te esperamos en Montoro", "Comedor, barra o cervecería: reserva y nosotros nos encargamos del resto.")}'''
+page("el-restaurante.html", "Restaurante Neo, taberna y La Botica en Montoro · Casa José", "Conoce Casa José: restaurante Neo, taberna y cervecería La Botica en la Plaza de España de Montoro (Córdoba), con vistas al Guadalquivir.", R, hero_img="mural-historico-plaza-montoro-1600.webp", crumbs=[("El restaurante","el-restaurante.html")], wp=1)
 
 # ---------------- CARTA
 def group(id_, title, intro, secs):
     return f'<section class="menu-group" id="{id_}"><div class="wrap"><span class="eyebrow">{E(intro)}</span><h2 class="h-lg">{E(title)}</h2>{chips(secs)}{sec_dishes(secs)}</div></section>'
-C = hero("barra-taberna-casa-jose", "La carta.", "Tostas, raciones y platos de mantel. Precios en euros, IVA incluido.", "Casa José · Montoro")
+C = hero("barra-taberna-casa-jose", "La carta.", "Tostas, raciones y platos de mantel. Precios en euros, IVA incluido.", "Casa José · Montoro", crumb="Carta")
 C += '<div class="menu-nav"><ul><li><a href="#taberna">Taberna</a></li><li><a href="#restaurante-neo">Restaurante Neo</a></li><li><a href="vinos.html">Vinos</a></li></ul></div>'
+C += '<section class="menu-intro"><div class="wrap"><h2>Carta de tapas, raciones y platos en Montoro</h2><p>Esta es la carta de Casa José, restaurante y taberna en Montoro (Córdoba). En la taberna encontrarás tostas, molletes, burgers y raciones para compartir; en el restaurante Neo, platos de huerta, pescados, carnes a la brasa y postres caseros. Trabajamos producto cordobés como el jamón ibérico de Los Pedroches, la presa ibérica y el lechón.</p></div></section>'
 C += group("taberna", "Taberna Casa José", "Barra y raciones", TABERNA) + group("restaurante-neo", "Restaurante Neo", "Comedor", NEO)
-C += f'<section class="menu-group"><div class="wrap"><p class="menu-note">Si tienes alguna alergia o intolerancia, díselo a nuestro equipo antes de pedir. Los precios pueden variar y los platos de temporada cambian; la carta de vinos está en su <a class="link-arrow" href="vinos.html">propia página</a>.</p></div></section>' + cta("¿Mesa para hoy?", "Reserva online o llámanos.")
+C += '<section class="menu-group"><div class="wrap"><p class="menu-note">Si tienes alguna alergia o intolerancia, díselo a nuestro equipo antes de pedir. Los precios pueden variar y los platos de temporada cambian; la carta de vinos está en su <a class="link-arrow" href="vinos.html">propia página</a>.</p></div></section>' + cta("¿Mesa para hoy?", "Reserva online o llámanos.")
 menu_ld = {"@context":"https://schema.org","@type":"Menu","name":"Carta de Casa José","url":SITE+"/carta.html","inLanguage":"es",
  "hasMenuSection":[{"@type":"MenuSection","name":t,"hasMenuItem":[{"@type":"MenuItem","name":n,**({"offers":{"@type":"Offer","price":re.sub(r"[^\d,]","",p.split("/")[-1]).replace(",","."),"priceCurrency":"EUR"}} if p and re.search(r"\d",p) else {})} for n,p,_ in items]} for t,items in TABERNA+NEO]}
-page("carta.html", "Carta de Casa José · Tostas, raciones y platos · Montoro", "Carta completa de Casa José en Montoro con precios: tostas, molletes, raciones, platos a la brasa, pescados, carnes ibéricas y postres caseros.", C, hero_img="barra-taberna-casa-jose-1600.webp", crumbs=[("Carta","carta.html")], extra_ld=menu_ld, wp=1)
+page("carta.html", "Carta y precios · Tapas y platos en Montoro · Casa José", "Carta completa de Casa José en Montoro con precios: tostas, molletes, raciones, platos a la brasa, pescados, carnes ibéricas y postres caseros.", C, hero_img="barra-taberna-casa-jose-1600.webp", crumbs=[("Carta","carta.html")], extra_ld=menu_ld, wp=1)
 
 # ---------------- VINOS
-V = hero("bodega-vinos-guitarra", "Vinos.", "Generosos de Montilla-Moriles, blancos, Rioja, Ribera del Duero y bodegas de Cádiz.", "Bodega")
-V += '<div class="menu-nav"><ul>' + "".join(f'<li><a href="#{re.sub(r"[^a-z]+","-",t.lower().replace("í","i").replace("é","e").replace("ó","o")).strip("-")}">{E(t.split(" · ")[0])}</a></li>' for t,_ in VINOS) + '</ul></div>'
+def slug(t): return re.sub(r"[^a-z]+","-",t.lower().translate(str.maketrans("áéíóúñ","aeioun"))).strip("-")
+V = hero("bodega-vinos-guitarra", "Vinos.", "Generosos de Montilla-Moriles, blancos, Rioja, Ribera del Duero y bodegas de Cádiz.", "Bodega", crumb="Vinos")
+V += '<div class="menu-nav"><ul>' + "".join(f'<li><a href="#{slug(t)}">{E(t.split(" · ")[0])}</a></li>' for t,_ in VINOS) + '</ul></div>'
+V += '<section class="menu-intro"><div class="wrap"><h2>Carta de vinos en Montoro: Montilla-Moriles, Rioja y Ribera</h2><p>La bodega de Casa José reúne generosos de la denominación de origen cordobesa Montilla-Moriles —fino, amontillado, palo cortado, oloroso y Pedro Ximénez— que puedes pedir por copa, además de blancos, espumosos, Rioja, Ribera del Duero y vinos de Cádiz para acompañar la presa ibérica, el pulpo o las tapas de la taberna.</p></div></section>'
 for t, ws in VINOS:
-    i = re.sub(r"[^a-z]+","-",t.lower().replace("í","i").replace("é","e").replace("ó","o")).strip("-")
-    V += f'<section class="menu-group" id="{i}"><div class="wrap"><h2 class="h-lg">{E(t)}</h2>' + "".join(f'<div class="wine"><h3 style="font:inherit;margin:0"><span style="display:none"></span></h3><h4>{E(n)}<span>{E(p)}</span></h4><p><strong>{E(u)}.</strong> {E(c)}</p></div>' for n,u,c,p in ws).replace('<h3 style="font:inherit;margin:0"><span style="display:none"></span></h3>',"") + '</div></section>'
+    V += f'<section class="menu-group" id="{slug(t)}"><div class="wrap"><h2 class="h-lg">{E(t)}</h2>' + "".join(f'<div class="wine"><h3>{E(n)}<span>{E(p)}</span></h3><p><strong>{E(u)}.</strong> {E(c)}</p></div>' for n,u,c,p in ws) + '</div></section>'
 V += '<section class="menu-group"><div class="wrap"><p class="menu-note">Precios por botella, salvo los generosos de Montilla-Moriles, que son por copa. Consulta añadas disponibles al reservar.</p></div></section>' + cta("Maridaje con vistas", "Reserva y pide tu vino junto al ventanal.")
 page("vinos.html", "Carta de vinos · Montilla-Moriles, Rioja y Ribera · Casa José", "Carta de vinos de Casa José, Montoro: generosos de Montilla-Moriles por copa, Rioja, Ribera del Duero, blancos, espumosos y vinos de Cádiz.", V, hero_img="bodega-vinos-guitarra-1600.webp", crumbs=[("Vinos","vinos.html")], wp=1)
 
 # ---------------- GALERÍA
-GAL = [("comedor-vistas-guadalquivir","Mesa con vistas al río y al campo","vistas"),("mesa-ventanal-montoro","Mesa junto al ventanal","comedor"),("mesa-sol-vistas-pueblo","Mesa al sol con el pueblo al fondo","vistas"),("vistas-montoro-ventanal","Casas blancas de Montoro desde el ventanal","vistas"),("mural-historico-plaza-montoro","Mural histórico de la plaza de Montoro","comedor"),("salon-restaurante-neo","Salón del restaurante Neo","comedor"),("comedor-acristalado","Comedor acristalado","comedor"),("barra-taberna-casa-jose","Barra de la taberna","taberna"),("cerveceria-la-botica","Cervecería La Botica","taberna"),("bodega-vinos-guitarra","Bodega de vinos","bodega"),("corchos-botellas-bodega","Botellas en la bodega","bodega"),("montoro-puente-casas-blancas","Puente y casas blancas de Montoro","vistas")]
-G = hero("mesa-sol-vistas-pueblo", "Galería.", "Salones, barra, bodega y las vistas que tienes desde la mesa.", "Casa José")
-G += '<section class="section"><div class="wrap"><div class="filters" role="group" aria-label="Filtrar fotos">' + "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k=="todo" else "false"}">{v}</button>' for k,v in [("todo","Todas"),("comedor","Comedor"),("vistas","Vistas"),("taberna","Taberna"),("bodega","Bodega")]) + '</div><div class="gallery">'
+GAL = [("comedor-vistas-guadalquivir","Mesa con vistas al río y al campo en el restaurante Casa José de Montoro","vistas"),("mesa-ventanal-montoro","Mesa junto al ventanal con vistas a Montoro","comedor"),("mesa-sol-vistas-pueblo","Mesa al sol con las casas blancas de Montoro al fondo","vistas"),("vistas-montoro-ventanal","Casas blancas de Montoro vistas desde el ventanal","vistas"),("mural-historico-plaza-montoro","Mural histórico de la Plaza de España de Montoro","comedor"),("salon-restaurante-neo","Salón del restaurante Neo","comedor"),("comedor-acristalado","Comedor acristalado de Casa José","comedor"),("barra-taberna-casa-jose","Barra de la taberna","taberna"),("cerveceria-la-botica","Cervecería La Botica","taberna"),("bodega-vinos-guitarra","Bodega de vinos","bodega"),("corchos-botellas-bodega","Botellas en la bodega","bodega"),("montoro-puente-casas-blancas","Puente y casas blancas de Montoro","vistas")]
+G = hero("mesa-sol-vistas-pueblo", "Galería.", "Salones, barra, bodega y las vistas que tienes desde la mesa.", "Casa José", crumb="Galería")
+G += '<section class="section"><div class="wrap"><p class="lead" style="margin-bottom:2rem">Fotos del restaurante Casa José en Montoro: el comedor con vistas al Guadalquivir, la taberna, la cervecería La Botica y la bodega.</p><div class="filters" role="group" aria-label="Filtrar fotos">' + "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k=="todo" else "false"}">{v}</button>' for k,v in [("todo","Todas"),("comedor","Comedor"),("vistas","Vistas"),("taberna","Taberna"),("bodega","Bodega")]) + '</div><div class="gallery">'
 for n, a, c in GAL:
     G += f'<figure data-cat="{c}"><button type="button" data-full="{img(n,1600)}" aria-label="Ampliar: {E(a)}">{pic(n,a,sizes="(max-width:800px) 100vw, 33vw")}</button><figcaption>{E(a)}</figcaption></figure>'
 G += '</div></div></section><dialog class="lightbox" aria-label="Imagen ampliada"><img src="" alt=""><p></p><button class="lb-x" type="button" aria-label="Cerrar">×</button><button class="lb-p" type="button" aria-label="Anterior">‹</button><button class="lb-n" type="button" aria-label="Siguiente">›</button></dialog>' + cta("Ven a verlo", "Las fotos se quedan cortas: reserva y comprueba las vistas.")
 page("galeria.html", "Galería de fotos · Casa José, Montoro", "Fotos del restaurante Casa José en Montoro: comedor con vistas al Guadalquivir, taberna, cervecería La Botica y bodega.", G, hero_img="mesa-sol-vistas-pueblo-1600.webp", crumbs=[("Galería","galeria.html")], wp=1)
 
 # ---------------- CONTACTO
-K = hero("mesa-ventanal-montoro", "Contacto|y reservas.", "Reserva online, llámanos o escríbenos.", "Visítanos")
-K += f'''<section class="section on-paper"><div class="wrap contact-grid"><div><h2 class="h-lg">Plaza de España, 13</h2><p class="lead">{CP} Montoro, Córdoba</p>
-<p><strong>Teléfono:</strong> <a href="tel:{TELI}">{TEL}</a><br><strong>Email:</strong> <a href="mailto:{MAIL}">{MAIL}</a><br><strong>Horario:</strong> {pend("horario")}</p>
+K = hero("mesa-ventanal-montoro", "Horario, reservas|y contacto.", "Reserva online, llámanos o escríbenos. Estamos en la Plaza de España de Montoro.", "Visítanos", crumb="Horario y contacto")
+K += f'''<section class="section on-paper" id="horario"><div class="wrap contact-grid"><div><h2 class="h-lg">Plaza de España, 13</h2><p class="lead">{CP} Montoro, Córdoba</p>
+<p class="lead js-status-box"><strong class="js-status">Consulta el horario completo</strong></p>{hours_table()}
+<p><strong>Teléfono:</strong> <a href="tel:{TELI}">{TEL}</a><br><strong>Email:</strong> <a href="mailto:{MAIL}">{MAIL}</a></p>
 <div class="btns"><a class="btn" href="{BOOK}" target="_blank" rel="noopener">Reservar mesa online</a><a class="btn alt" href="{MAPLINK}" target="_blank" rel="noopener">Cómo llegar</a></div>
 <div class="social"><a href="{FB}" target="_blank" rel="noopener me">Facebook</a><a href="{IG}" target="_blank" rel="noopener me">Instagram</a></div>
-<p class="muted" style="margin-top:1.4rem">En grupos de más de 8 personas, llámanos para confirmar la mesa.</p></div>
-<div class="map-box" data-src="{MAPEMBED}"><div class="map-ph"><p>El mapa de Google se carga con tu consentimiento.</p><button class="btn" type="button" data-load-map>Cargar mapa</button><a class="btn alt" href="{MAPLINK}" target="_blank" rel="noopener">Abrir en Google Maps</a></div></div></div></section>
+<p class="muted" style="margin-top:1.4rem">Si venís en grupo, llámanos y organizamos la mesa. Los horarios pueden cambiar en festivos.</p></div>
+{mapbox()}</div></section>
 <section class="section on-paper" style="padding-top:0"><div class="wrap" style="max-width:760px"><h2 class="h-lg">Escríbenos</h2>
 <form class="form" action="mailto:{MAIL}" method="post" enctype="text/plain" novalidate><div class="form-status" role="status" aria-live="polite" hidden></div>
 <div class="row"><div><label for="n">Nombre *</label><input id="n" name="nombre" autocomplete="name" required></div><div><label for="e">Correo electrónico *</label><input id="e" name="email" type="email" autocomplete="email" required></div></div>
@@ -268,7 +335,7 @@ K += f'''<section class="section on-paper"><div class="wrap contact-grid"><div><
 <div class="hp" aria-hidden="true"><label>No rellenar<input name="web" tabindex="-1" autocomplete="off"></label></div>
 <label class="check"><input type="checkbox" name="privacidad" required> <span>He leído y acepto la <a href="politica-privacidad.html">política de privacidad</a>. *</span></label>
 <div><button class="btn" type="submit">Enviar mensaje</button></div></form></div></section>'''
-page("contacto.html", "Contacto y reservas · Casa José, Montoro", "Reserva mesa en Casa José (Plaza de España 13, Montoro, Córdoba), llama al 957 16 22 32 o escríbenos. Mapa y cómo llegar.", K, hero_img="mesa-ventanal-montoro-1600.webp", crumbs=[("Contacto","contacto.html")], wp=1)
+page("contacto.html", "Horario, reservas y cómo llegar · Casa José, Montoro", "Horario de Casa José, reservas y cómo llegar: Plaza de España 13, Montoro (Córdoba). Teléfono 957 16 22 32, reserva online y mapa.", K, hero_img="mesa-ventanal-montoro-1600.webp", crumbs=[("Horario y contacto","contacto.html")], wp=1)
 
 # ---------------- LEGALES
 def legal(file, title, desc, inner, crumb):
