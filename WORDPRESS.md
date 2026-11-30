@@ -1,29 +1,44 @@
 # Pasar la web a WordPress
 
-## Opción rápida (sin tema propio)
-1. Copia `assets/` a `wp-content/uploads/casa-jose/` (por FTP o gestor de archivos).
-2. En **Apariencia → Personalizar → CSS adicional** pega el contenido de `assets/css/main.css`.
-   Cambia las rutas `assets/img/...` por `/wp-content/uploads/casa-jose/assets/img/...` en el HTML.
-3. Crea cada página (Inicio, Carta, Vinos…) y en el editor añade un bloque **HTML personalizado**
-   con el contenido de `wordpress/paginas/<pagina>.html` (solo el `<main>`, sin cabecera ni pie).
-4. Usa una plantilla **de ancho completo / sin cabecera** (o el editor de sitios) y crea el menú en **Apariencia → Menús**.
-5. Pega `assets/js/main.js` con un plugin tipo *WPCode* (pie de página), o encola el archivo.
+Todo lo de esta carpeta ya está preparado con rutas de WordPress: enlaces del tipo `/carta/` y recursos en
+`/wp-content/uploads/casa-jose/assets/...`. Si prefieres otra carpeta, ejecuta
+`python3 tools/build.py https://tu-dominio.es /otra/ruta/` y se regenera todo.
 
-## Opción recomendada (tema hijo)
-Crea un tema hijo y en `functions.php`:
-```php
-add_action('wp_enqueue_scripts', function () {
-  $u = get_stylesheet_directory_uri() . '/casa-jose/';
-  wp_enqueue_style('cj', $u . 'assets/css/main.css', [], '1.0');
-  wp_enqueue_script('cj', $u . 'assets/js/main.js', [], '1.0', true);
-});
-```
-Copia `assets/` a `casa-jose/` dentro del tema y en cada página usa el HTML de `wordpress/paginas/`.
-Las cabeceras y pies (`<header>`, `<footer>`, banner de cookies) están en `tools/build.py` (`header()` y `FOOT`) para llevarlos a `header.php` / `footer.php`.
+## 1. Subir los recursos
+Copia la carpeta `assets/` completa a `wp-content/uploads/casa-jose/` (FTP o gestor de archivos del hosting).
 
-## SEO en WordPress
-Los `<title>`, descripciones y datos estructurados (JSON-LD) están en cada HTML completo de la raíz. En WordPress cópialos a
-Yoast/Rank Math (título SEO, descripción) y pega el JSON-LD con WPCode en la cabecera.
+## 2. Crear las páginas
+En **Páginas → Añadir nueva**, crea una por cada archivo de `wordpress/paginas/` con estos enlaces permanentes
+(slug): `inicio` (portada fija), `el-restaurante`, `carta`, `vinos`, `galeria`, `contacto`, `aviso-legal`,
+`politica-privacidad`, `politica-cookies`, `accesibilidad`, `mapa-web`. En cada una, añade un bloque
+**HTML personalizado** y pega el contenido del archivo correspondiente. Usa una plantilla de **ancho completo** y sin título.
 
-## Formulario
-Sustituye el `<form>` por un shortcode de **Contact Form 7** o **WPForms**, manteniendo la casilla de privacidad.
+Ajustes → Lectura → «Una página estática» → elige la de inicio.
+
+## 3. Cabecera, pie y estilos
+- `wordpress/head.html`: pégalo en la cabecera (`<head>`) con el plugin **WPCode** (ubicación «Cabecera del sitio»).
+  Carga el CSS y activa las animaciones.
+- `wordpress/cabecera.html`: es la barra superior y el menú. Ponla al principio del `<body>` (WPCode → «Cuerpo, inicio») o en
+  `header.php` del tema hijo. Oculta la cabecera propia del tema.
+- `wordpress/pie.html`: pie, botón de volver arriba, barra móvil, banner de cookies y el JavaScript.
+  Ponlo al final (WPCode → «Pie del sitio») o en `footer.php`. **No hace falta cargar `main.js` aparte.**
+
+## 4. SEO
+- `wordpress/seo-paginas.md` tiene el título SEO y la meta descripción de cada página: pégalos en Yoast SEO o Rank Math.
+- El marcado para Google (restaurante, horario, carta, preguntas frecuentes) está en los HTML completos de la raíz,
+  dentro de `<script type="application/ld+json">`. Pégalo en cada página con WPCode o con el campo de esquema de Rank Math.
+- Cuando tengas el dominio: `python3 tools/build.py https://www.tu-dominio.es` y vuelve a copiar los archivos de `wordpress/`.
+  Sube también `sitemap.xml` y `robots.txt` generados, o deja que Yoast/Rank Math creen los suyos y no subas estos.
+
+## 5. Formulario de contacto
+En la página Contacto, sustituye el bloque `<form class="form">…</form>` por un formulario de **Contact Form 7** o **WPForms**
+(campos: nombre, correo, teléfono, mensaje y casilla de aceptar la política de privacidad). Añade
+`class="form"` al formulario si quieres que herede los estilos. Activa el antispam (reCAPTCHA o Akismet).
+
+## 6. Reservas
+El botón «Reservar mesa» abre el sistema de Qamarero. No requiere nada más.
+
+## Comprobaciones antes de publicar
+- Rellenar los datos fiscales en Aviso legal y Política de privacidad (resaltados en amarillo con «COMPLETAR»).
+- Probar en móvil el menú, el aviso de cookies y el mapa (solo carga tras aceptar).
+- Revisar que el horario de `tools/build.py` y de `assets/js/main.js` coincide con el oficial.

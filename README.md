@@ -25,6 +25,9 @@ También: formulario (ahora abre el correo del usuario; en WordPress usa Contact
 ## Editar el horario
 El horario está en `tools/build.py` (lista `HORARIO`) y el aviso «abierto ahora» de la barra superior lo calcula `assets/js/main.js` (objeto `SCH`, en minutos desde las 0:00; pasar de 1440 = pasada la medianoche). Cambia los dos y ejecuta el generador.
 
+## Añadir fotos de platos
+Copia la foto optimizada en `assets/img/` (WebP, dos tamaños, p. ej. `plato-xxx-600.webp` y `plato-xxx-1200.webp`) y añade una línea a la lista `PLATOS` de `tools/build.py` (archivo, ancho, alto, anchos, pie y texto alternativo). Aparecen solas en la portada y en la galería.
+
 ## Editar la carta
 Los platos y precios están en `tools/build.py` (listas `TABERNA`, `NEO`, `VINOS`). Cambia y ejecuta el comando de arriba.
 

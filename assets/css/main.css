@@ -358,3 +358,14 @@ html{scroll-padding-top:calc(var(--head-h) + 20px)}
  .totop{bottom:70px;right:12px}
  .foot{grid-template-columns:1fr}
 }
+
+/* Platos */
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin:2.4rem 0 1.8rem;align-items:start}
+.plates figure{margin:0}
+.plates img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.plates figcaption{font:400 1.15rem var(--serif);margin-top:.9rem}
+@media(min-width:900px){.plates figure:nth-child(3n+2){margin-top:44px}}
+@media(max-width:700px){
+ .plates{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);gap:14px;margin-inline:calc(var(--pad) * -1);padding:0 var(--pad) 10px}
+ .plates figure{flex:0 0 72%;scroll-snap-align:start}
+}

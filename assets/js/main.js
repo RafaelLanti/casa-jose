@@ -128,13 +128,21 @@
   $$('[data-load-map]').forEach(function (b) { b.addEventListener('click', function () { set({ maps: true, t: Date.now() }); maps(); }); });
   apply();
 
-  /* Formulario de contacto */
+  /* Formulario de contacto: valida y abre el correo con el mensaje ya redactado */
   var fm = $('form.form');
   if (fm) {
     var fs2 = $('.form-status', fm);
+    var say = function (msg, err) { fs2.hidden = false; fs2.className = 'form-status' + (err ? ' err' : ''); fs2.textContent = msg; };
     fm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (n) { var i = fm.elements[n]; return i ? i.value.trim() : ''; };
+      if (v('web')) return;
       var bad = $$('[required]', fm).filter(function (i) { return i.type === 'checkbox' ? !i.checked : !i.value.trim(); });
-      if (bad.length) { e.preventDefault(); fs2.hidden = false; fs2.className = 'form-status err'; fs2.textContent = 'Revisa los campos obligatorios y acepta la política de privacidad.'; bad[0].focus(); }
+      if (bad.length) { say('Revisa los campos obligatorios y acepta la política de privacidad.', true); bad[0].focus(); return; }
+      var to = (fm.getAttribute('action') || '').replace('mailto:', '');
+      var body = 'Nombre: ' + v('nombre') + '\nCorreo: ' + v('email') + '\nTeléfono: ' + v('telefono') + '\n\n' + v('mensaje');
+      say('Se abrirá tu aplicación de correo con el mensaje preparado. Pulsa «enviar» allí para terminar.');
+      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Mensaje desde la web de Casa José') + '&body=' + encodeURIComponent(body);
     });
   }
 })();
