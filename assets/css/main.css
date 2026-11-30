@@ -214,3 +214,24 @@ dialog.lightbox::backdrop{background:rgba(5,5,4,.92)}
  .reveal-img{clip-path:none}
 }
 @media print{.site-header,.m-bar,.cookie,.menu-nav{display:none}body{background:#fff;color:#000}}
+
+/* Logo */
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:4px;letter-spacing:0}
+.logo img{height:34px;width:auto}
+.logo small{margin-top:0}
+.foot-logo{width:120px;height:auto;margin-bottom:18px}
+
+/* Imágenes adaptables a móvil */
+.hero__bg img{object-position:60% center}
+@media(max-width:800px){
+ .logo img{height:28px}
+ .frame img,.frame--land img{aspect-ratio:4/3}
+ .card img,.card:first-child img{height:auto;aspect-ratio:4/3}
+ .frame .inset{width:42%;right:2%;bottom:-6%;border-width:5px}
+ .band{min-height:50vh}
+ .gallery{columns:2 150px;column-gap:10px}
+ .gallery figure{margin-bottom:10px}
+ .gallery figcaption{opacity:1;font-size:.72rem;padding:22px 10px 8px}
+ .hero__bg img{object-position:68% center}
+}
+@media(max-width:420px){.gallery{columns:1}}

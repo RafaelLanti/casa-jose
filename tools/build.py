@@ -19,9 +19,11 @@ P = '<span class="pendiente">[COMPLETAR: %s]</span>'
 def pend(t): return P % t
 
 def img(n, w=1600): return f"assets/img/{n}-{w}.webp"
-def pic(n, alt, cls="", w=(800, 1600), sizes="(max-width:800px) 100vw, 50vw", lazy=True, extra=""):
-    return (f'<img class="{cls}" src="{img(n, w[1])}" srcset="{img(n, w[0])} 800w, {img(n, w[1])} 1600w" '
-            f'sizes="{sizes}" width="1600" height="1067" alt="{E(alt)}"{" loading=lazy decoding=async" if lazy else ""} {extra}>')
+def pic(n, alt, cls="", w=None, sizes="(max-width:800px) 100vw, 50vw", lazy=True, extra=""):
+    ws = w or (800, 1600)
+    ss = ", ".join(f"{img(n, x)} {x}w" for x in ws)
+    return (f'<img class="{cls}" src="{img(n, ws[min(1,len(ws)-1)])}" srcset="{ss}" sizes="{sizes}" '
+            f'width="1600" height="1067" alt="{E(alt)}"{" loading=lazy decoding=async" if lazy else ""} {extra}>')
 
 # ------------------------------------------------------------------ CARTA
 def d(n, p=None, desc=""):
@@ -120,12 +122,12 @@ NAV = [("index.html","Inicio"),("el-restaurante.html","El restaurante"),("carta.
 def header(cur):
     li = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==cur else ""}>{t}</a>' for h,t in NAV)
     return f'''<a class="skip" href="#contenido">Saltar al contenido</a>
-<header class="site-header"><a class="logo" href="index.html" aria-label="Casa José, inicio">CASA JOSÉ<small>Montoro</small></a>
+<header class="site-header"><a class="logo" href="index.html" aria-label="Casa José, inicio"><img src="assets/img/logo-nombre.png" width="420" height="149" alt="Casa José"><small>Montoro</small></a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
 <nav class="nav" id="nav" aria-label="Principal">{li}<a class="btn" href="{BOOK}" rel="noopener" target="_blank">Reservar mesa</a></nav></header>'''
 
 FOOT = f'''<footer class="site-footer"><div class="foot">
-<div><h2>Casa José</h2><p>Taberna y restaurante en la Plaza de España de Montoro, con vistas al Guadalquivir. Cocina andaluza con producto de Córdoba.</p>
+<div><a href="index.html" aria-label="Casa José, inicio"><img class="foot-logo" src="assets/img/logo-casa-jose.png" width="640" height="647" alt="Casa José" loading="lazy"></a><p>Taberna y restaurante en la Plaza de España de Montoro, con vistas al Guadalquivir. Cocina andaluza con producto de Córdoba.</p>
 <div class="social"><a href="{FB}" rel="noopener me" target="_blank">Facebook</a><a href="{IG}" rel="noopener me" target="_blank">Instagram</a></div></div>
 <div><h2>Visítanos</h2><address style="font-style:normal">{ADDR}<br>{CP} {CITY}<br><a href="tel:{TELI}">{TEL}</a><br><a href="mailto:{MAIL}">{MAIL}</a></address></div>
 <div><h2>Explora</h2><ul><li><a href="el-restaurante.html">El restaurante</a></li><li><a href="carta.html">Carta</a></li><li><a href="vinos.html">Vinos</a></li><li><a href="galeria.html">Galería</a></li><li><a href="contacto.html">Contacto y reservas</a></li></ul></div>
@@ -178,7 +180,7 @@ def hero(n, h1, lead, eyebrow, btns="", info=False, big=False):
     i = ""
     if info:
         i = f'<aside class="hero-info" aria-label="Datos de contacto"><div><strong>{ADDR}</strong>{CP} Montoro</div><div><strong>Reservas</strong><a href="tel:{TELI}">{TEL}</a></div></aside>'
-    return f'''<section class="hero{"" if big else " hero--page"}"><div class="hero__bg">{pic(n,"",lazy=False,sizes="100vw",w=(1600,2400) if n=="comedor-vistas-guadalquivir" else (800,1600),extra='fetchpriority="high"').replace('alt=""','alt="" role="presentation"')}</div>
+    return f'''<section class="hero{"" if big else " hero--page"}"><div class="hero__bg">{pic(n,"",lazy=False,sizes="100vw",w=(800,1600,2400) if n=="comedor-vistas-guadalquivir" else (800,1600),extra='fetchpriority="high"').replace('alt=""','alt="" role="presentation"')}</div>
 <div class="hero__in"><span class="eyebrow">{E(eyebrow)}</span><h1 class="{"h-xl" if big else ""}">{h}</h1><p class="lead">{E(lead)}</p>{btns}</div>{i}</section>'''
 
 def cta(t, p):
