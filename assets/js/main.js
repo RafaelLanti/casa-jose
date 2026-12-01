@@ -92,7 +92,7 @@
     var vis = function () { return figs.filter(function (f) { return !f.hidden; }); };
     var show = function (i) {
       var v = vis(); cur = (i + v.length) % v.length;
-      var b = $('button', v[cur]); li.src = b.dataset.full; li.alt = $('img', b).alt; lc.textContent = $('figcaption', v[cur]).textContent;
+      var b = $('button', v[cur]); li.src = b.dataset.full; li.alt = $('img', b).alt; var fc = $('figcaption', v[cur]); lc.textContent = fc ? fc.textContent : '';
     };
     figs.forEach(function (f) { $('button', f).addEventListener('click', function () { show(vis().indexOf(f)); lb.showModal(); }); });
     $('.lb-x', lb).addEventListener('click', function () { lb.close(); });

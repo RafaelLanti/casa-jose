@@ -369,3 +369,6 @@ html{scroll-padding-top:calc(var(--head-h) + 20px)}
  .plates{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);gap:14px;margin-inline:calc(var(--pad) * -1);padding:0 var(--pad) 10px}
  .plates figure{flex:0 0 72%;scroll-snap-align:start}
 }
+
+/* Más oscuridad en barra y La Botica */
+img[src*="barra-taberna"],img[src*="cerveceria-la-botica"]{filter:brightness(.68) contrast(1.05)}
