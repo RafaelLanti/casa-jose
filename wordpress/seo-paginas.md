@@ -4,7 +4,7 @@ Copia el título y la descripción de cada página. Las URL se generan con el do
 
 | Página | URL | Título SEO | Meta descripción |
 |---|---|---|---|
-| index.html | https://rafaellanti.github.io/casa-jose/ | Casa José · Restaurante y taberna en Montoro, Córdoba | Restaurante y taberna en la Plaza de España de Montoro (Córdoba). Cocina andaluza, presa ibérica, salmorejo, vinos de Montilla-Moriles y vistas al Guadalquivir. Reserva online. |
+| index.html | https://rafaellanti.github.io/casa-jose/ | Casa José · Restaurante y taberna en Montoro, Córdoba | Restaurante y taberna en la Plaza de España de Montoro (Córdoba): cocina andaluza, salmorejo, presa ibérica, vinos de Montilla-Moriles y vistas al Guadalquivir. |
 | el-restaurante.html | https://rafaellanti.github.io/casa-jose/el-restaurante.html | Restaurante Neo, taberna y La Botica en Montoro · Casa José | Conoce Casa José: restaurante Neo, taberna y cervecería La Botica en la Plaza de España de Montoro (Córdoba), con vistas al Guadalquivir. |
 | carta.html | https://rafaellanti.github.io/casa-jose/carta.html | Carta y precios · Tapas y platos en Montoro · Casa José | Carta completa de Casa José en Montoro con precios: tostas, molletes, raciones, platos a la brasa, pescados, carnes ibéricas y postres caseros. |
 | vinos.html | https://rafaellanti.github.io/casa-jose/vinos.html | Carta de vinos · Montilla-Moriles, Rioja y Ribera · Casa José | Carta de vinos de Casa José, Montoro: generosos de Montilla-Moriles por copa, Rioja, Ribera del Duero, blancos, espumosos y vinos de Cádiz. |

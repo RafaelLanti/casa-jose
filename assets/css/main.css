@@ -1,5 +1,8 @@
+@font-face{font-family:"Cardo";src:url(../fonts/cardo-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cardo";src:url(../fonts/cardo-italic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../fonts/dmsans.woff) format("woff");font-weight:400 700;font-style:normal;font-display:swap}
 /* Casa José · Montoro — estilos derivados de la demo (negro cálido, papel, dorado, Georgia) */
-:root{--bg:#0d0d0c;--card:#171715;--line:#292925;--line-2:#34342f;--paper:#f5f0e7;--ink:#181713;--gold:#c8a66a;--gold-deep:#7a5c22;--muted:#bdb6a8;--muted-ink:#6e675b;--white:#fff;--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--pad:clamp(20px,7vw,110px);--head-h:76px;--max:1240px}
+:root{--bg:#0d0d0c;--card:#171715;--line:#292925;--line-2:#34342f;--paper:#f5f0e7;--ink:#181713;--gold:#c8a66a;--gold-deep:#7a5c22;--muted:#bdb6a8;--muted-ink:#6e675b;--white:#fff;--serif:"Cardo",Georgia,"Times New Roman",serif;--sans:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--pad:clamp(20px,7vw,110px);--head-h:76px;--max:1240px}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head-h) + 70px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--paper);font:400 17px/1.65 var(--sans)}
@@ -386,3 +389,29 @@ img[src*="barra-taberna"],img[src*="cerveceria-la-botica"]{filter:brightness(.68
 @media(prefers-contrast:more){:root{--muted:#e6e0d2;--muted-ink:#4a443a}}
 .topbar a,.topbar .status,.crumb a,.foot-bottom button,.foot-bottom a{display:inline-flex;align-items:center;min-height:32px}
 .legal .prose a,address a{display:inline-block;padding-block:2px}
+
+/* Auditoría final */
+.map-box .btn.alt{color:var(--ink);border-color:rgba(24,23,19,.45);background:transparent}
+.map-box .btn.alt:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
+.hours td .tr{display:inline-block;white-space:nowrap;margin-right:1.1em}
+.hours td .tr:last-child{margin-right:0}
+.hours tr.is-today th{font-weight:400}
+.band .eyebrow{color:#e9d6ac;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.menu-group--note{padding-top:0}
+.menu-group--note .menu-note{margin-top:0}
+@media(min-width:1000px){.wine-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}}
+@media(max-width:700px){
+ .prose table{table-layout:fixed;font-size:.82rem}
+ .prose th,.prose td{overflow-wrap:anywhere;hyphens:auto;padding:8px 6px}
+ .foot{grid-template-columns:1fr 1fr;column-gap:24px}
+ .foot>div:nth-child(-n+2){grid-column:1/-1}
+}
+.hero .eyebrow{color:#e9d6ac;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+@media(max-width:700px){
+ .cookie{padding:16px 16px 14px;font-size:.84rem}
+ .cookie h2{font-size:1.1rem;margin-bottom:.25em}
+ .cookie p{margin-bottom:.6em;line-height:1.5}
+ .cookie .btns,.cookie__btns{display:flex;flex-wrap:nowrap;gap:8px}
+ .cookie .btn{padding:8px 12px;flex:1 1 auto;justify-content:center}
+}
+.prose a,address a,.foot a{overflow-wrap:anywhere}

@@ -33,3 +33,6 @@ Los platos y precios están en `tools/build.py` (listas `TABERNA`, `NEO`, `VINOS
 
 ## WordPress
 Ver [WORDPRESS.md](WORDPRESS.md).
+
+## Tipografías
+Cardo (titulares) y DM Sans (textos), con licencia SIL Open Font License (ver `assets/fonts/OFL-*.txt`). Se sirven desde la propia web, sin Google Fonts, así que no envían datos a terceros.
