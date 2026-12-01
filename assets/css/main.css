@@ -372,3 +372,17 @@ html{scroll-padding-top:calc(var(--head-h) + 20px)}
 
 /* Más oscuridad en barra y La Botica */
 img[src*="barra-taberna"],img[src*="cerveceria-la-botica"]{filter:brightness(.68) contrast(1.05)}
+
+/* Accesibilidad */
+[id]{scroll-margin-top:calc(var(--head-h) + 28px)}
+.social a,.foot a,.totop,.filters button,.cookie button,.m-bar a,.link-arrow,.lb-x,.lb-p,.lb-n{min-height:44px;min-width:44px;display:inline-flex;align-items:center}
+.foot li a,.foot address a{min-height:44px}
+.menu-allergy{border-left:3px solid var(--gold-deep);padding-left:14px;color:inherit}
+@media(forced-colors:active){
+ .btn,.nav a,.filters button,.cookie button{border:1px solid ButtonText}
+ :focus-visible{outline:3px solid Highlight}
+ .status::before{forced-color-adjust:none}
+}
+@media(prefers-contrast:more){:root{--muted:#e6e0d2;--muted-ink:#4a443a}}
+.topbar a,.topbar .status,.crumb a,.foot-bottom button,.foot-bottom a{display:inline-flex;align-items:center;min-height:32px}
+.legal .prose a,address a{display:inline-block;padding-block:2px}
